@@ -26,7 +26,9 @@ CM_EMAILMGMT_QUARANTINE_RELEASE = CM_BASE_URL + "emailmgmt/quarantine/release"
 CM_PRODUCTS_MAP = {"EX": "EMAIL_MPS", "NX": "WEB_MPS", "AX": "MAS"}
 
 # Constants relating to 'get_error_message_from_exception'
-ERROR_MESSAGE_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters."
+ERROR_MESSAGE_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters."
+)
 ERROR_START_AND_END_TIME = "Cannot specify both start time and end time. Please remove either one."
 
 CM_STATE_FILE_CORRUPT_ERROR = (

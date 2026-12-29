@@ -111,7 +111,9 @@ class FireeyeCentralManagementConnector(BaseConnector):
             return RetVal(action_result.set_status(phantom.APP_ERROR, CM_ERROR_INVALID_URL), None)
         except requests.exceptions.InvalidSchema as e:
             self.debug_print(self._get_error_message_from_exception(e))
-            return RetVal(action_result.set_status(phantom.APP_ERROR, CM_ERROR_INVALID_SCHEMA), None)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, CM_ERROR_INVALID_SCHEMA), None
+            )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             return RetVal(action_result.set_status(phantom.APP_ERROR, error_message), None)
@@ -137,7 +139,9 @@ class FireeyeCentralManagementConnector(BaseConnector):
         if self._client_token:
             headers[CM_CLIENT_TOKEN_HEADER] = self._client_token
 
-        response = requests.post(logout_endpoint, headers=headers, verify=self._verify_ssl, timeout=60)
+        response = requests.post(
+            logout_endpoint, headers=headers, verify=self._verify_ssl, timeout=60
+        )
 
         if response.status_code == 204:
             return phantom.APP_SUCCESS
@@ -184,7 +188,9 @@ class FireeyeCentralManagementConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -194,7 +200,9 @@ class FireeyeCentralManagementConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, r)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -315,7 +323,9 @@ class FireeyeCentralManagementConnector(BaseConnector):
         if self._include_riskware:
             params["include_riskware"] = "true"
 
-        ret_val, response = self._make_rest_call(CM_ALERTS_URL, action_result, params=params, headers=None)
+        ret_val, response = self._make_rest_call(
+            CM_ALERTS_URL, action_result, params=params, headers=None
+        )
 
         if phantom.is_fail(ret_val) or "alert" not in response:
             action_result_message = action_result.get_message()
@@ -485,9 +495,13 @@ class FireeyeCentralManagementConnector(BaseConnector):
         product_filter = []
 
         if self._product_filter:
-            product_filter_list = [value.strip() for value in self._product_filter.split(",") if value.strip()]
+            product_filter_list = [
+                value.strip() for value in self._product_filter.split(",") if value.strip()
+            ]
             if not product_filter_list:
-                return action_result.set_status(phantom.APP_ERROR, CM_ERROR_INVALID_FIELD.format(key="product filter"))
+                return action_result.set_status(
+                    phantom.APP_ERROR, CM_ERROR_INVALID_FIELD.format(key="product filter")
+                )
 
             for product in product_filter_list:
                 product_filter.append(CM_PRODUCTS_MAP.get(product, product))
@@ -526,7 +540,9 @@ class FireeyeCentralManagementConnector(BaseConnector):
             for alert in alerts:
                 if self._product_filter:
                     if alert.get("product", []) not in product_filter:
-                        self.debug_print("Received alert for product which is not included in product filter, ignoring..")
+                        self.debug_print(
+                            "Received alert for product which is not included in product filter, ignoring.."
+                        )
                         continue
                 self._save_alert_container(action_result, alert)
         except Exception as e:
@@ -550,7 +566,9 @@ class FireeyeCentralManagementConnector(BaseConnector):
         params = {}
 
         if (start_time and not end_time) or (end_time and not start_time):
-            return action_result.set_status(phantom.APP_ERROR, "Must provide both start and end time filters")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Must provide both start and end time filters"
+            )
 
         if start_time:
             params["start_time"] = start_time
@@ -564,7 +582,9 @@ class FireeyeCentralManagementConnector(BaseConnector):
             params["appliance_id"] = appliance_id
 
         # make rest call
-        ret_val, emails = self._make_rest_call(CM_EMAILMGMT_QUARANTINE, action_result, params=params)
+        ret_val, emails = self._make_rest_call(
+            CM_EMAILMGMT_QUARANTINE, action_result, params=params
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -594,7 +614,9 @@ class FireeyeCentralManagementConnector(BaseConnector):
 
         headers = {"Accept": "application/octet-stream"}
 
-        ret_val, response = self._make_rest_call(endpoint, action_result, params=params, headers=headers)
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, params=params, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -606,7 +628,9 @@ class FireeyeCentralManagementConnector(BaseConnector):
         temp_file_path = None
 
         try:
-            with tempfile.NamedTemporaryFile(dir=Vault.get_vault_tmp_dir(), suffix=".eml", delete=False) as f_out:
+            with tempfile.NamedTemporaryFile(
+                dir=Vault.get_vault_tmp_dir(), suffix=".eml", delete=False
+            ) as f_out:
                 temp_file_path = f_out.name
                 for chunk in response.iter_content(chunk_size=1024):
                     if chunk:
@@ -619,7 +643,9 @@ class FireeyeCentralManagementConnector(BaseConnector):
                 metadata={"mime_type": "message/rfc822"},
             )
             if not success:
-                return action_result.set_status(phantom.APP_ERROR, f"Unable to store file in Phantom Vault. {message}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to store file in Phantom Vault. {message}"
+                )
             summary = action_result.update_summary({})
             summary["vault_id"] = vault_id
 
@@ -742,7 +768,9 @@ class FireeyeCentralManagementConnector(BaseConnector):
         if self._include_riskware:
             params["include_riskware"] = "true"
 
-        ret_val, response = self._make_rest_call(CM_ALERTS_URL, action_result, params=params, headers=None)
+        ret_val, response = self._make_rest_call(
+            CM_ALERTS_URL, action_result, params=params, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -833,7 +861,9 @@ def main():
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
