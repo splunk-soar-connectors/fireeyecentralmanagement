@@ -35,7 +35,6 @@ from phantom.vault import Vault
 from fireeyecentralmanagement_consts import *
 from fireeyecentralmanagement_path import build_quarantine_endpoint
 
-
 CM_PRODUCTS_MAP_REVERSE = {value: key for key, value in CM_PRODUCTS_MAP.items()}
 
 

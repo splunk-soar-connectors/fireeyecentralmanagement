@@ -13,7 +13,6 @@
 # limitations under the License.
 from fireeyecentralmanagement_path import build_quarantine_endpoint
 
-
 PREFIX = "/wsapis/v2.0.0/emailmgmt/quarantine"
 
 
