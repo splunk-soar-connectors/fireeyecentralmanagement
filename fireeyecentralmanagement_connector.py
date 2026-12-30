@@ -32,10 +32,10 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 from phantom.vault import Vault
 
-from fireeyecentralmanagement_consts import *
+import fireeyecentralmanagement_consts as consts
 from fireeyecentralmanagement_path import build_quarantine_endpoint
 
-CM_PRODUCTS_MAP_REVERSE = {value: key for key, value in CM_PRODUCTS_MAP.items()}
+CM_PRODUCTS_MAP_REVERSE = {value: key for key, value in consts.CM_PRODUCTS_MAP.items()}
 
 
 class RetVal(tuple):
@@ -64,7 +64,7 @@ class FireeyeCentralManagementConnector(BaseConnector):
         """
 
         error_code = None
-        error_message = ERROR_MESSAGE_UNAVAILABLE
+        error_message = consts.ERROR_MESSAGE_UNAVAILABLE
 
         try:
             if hasattr(e, "args"):
@@ -96,7 +96,7 @@ class FireeyeCentralManagementConnector(BaseConnector):
         )
 
     def get_auth_token(self, action_result):
-        login_endpoint = f"{self._base_url}{CM_AUTH_LOGIN_URL}"
+        login_endpoint = f"{self._base_url}{consts.CM_AUTH_LOGIN_URL}"
 
         try:
             response = requests.post(
@@ -107,11 +107,13 @@ class FireeyeCentralManagementConnector(BaseConnector):
             )
         except requests.exceptions.InvalidURL as e:
             self.debug_print(self._get_error_message_from_exception(e))
-            return RetVal(action_result.set_status(phantom.APP_ERROR, CM_ERROR_INVALID_URL), None)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, consts.CM_ERROR_INVALID_URL), None
+            )
         except requests.exceptions.InvalidSchema as e:
             self.debug_print(self._get_error_message_from_exception(e))
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, CM_ERROR_INVALID_SCHEMA), None
+                action_result.set_status(phantom.APP_ERROR, consts.CM_ERROR_INVALID_SCHEMA), None
             )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
@@ -119,7 +121,7 @@ class FireeyeCentralManagementConnector(BaseConnector):
 
         if 200 <= response.status_code < 399:
             try:
-                auth_token = response.headers[CM_TOKEN_HEADER]
+                auth_token = response.headers[consts.CM_TOKEN_HEADER]
                 self._auth_token = auth_token
                 return RetVal(phantom.APP_SUCCESS, auth_token)
             except KeyError as e:
@@ -131,12 +133,12 @@ class FireeyeCentralManagementConnector(BaseConnector):
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
     def release_auth_token(self):
-        logout_endpoint = f"{self._base_url}{CM_AUTH_LOGOUT_URL}"
+        logout_endpoint = f"{self._base_url}{consts.CM_AUTH_LOGOUT_URL}"
 
-        headers = {CM_TOKEN_HEADER: self._auth_token}
+        headers = {consts.CM_TOKEN_HEADER: self._auth_token}
 
         if self._client_token:
-            headers[CM_CLIENT_TOKEN_HEADER] = self._client_token
+            headers[consts.CM_CLIENT_TOKEN_HEADER] = self._client_token
 
         response = requests.post(
             logout_endpoint, headers=headers, verify=self._verify_ssl, timeout=60
@@ -267,7 +269,7 @@ class FireeyeCentralManagementConnector(BaseConnector):
         headers = {
             "Accept": "application/json",
             "Content-Type": "application/json",
-            CM_TOKEN_HEADER: self._auth_token,
+            consts.CM_TOKEN_HEADER: self._auth_token,
         }
 
         headers.update(kwargs["headers"])
@@ -275,7 +277,7 @@ class FireeyeCentralManagementConnector(BaseConnector):
         del kwargs["headers"]
 
         if self._client_token:
-            headers[CM_CLIENT_TOKEN_HEADER] = self._client_token
+            headers[consts.CM_CLIENT_TOKEN_HEADER] = self._client_token
 
         try:
             r = request_func(url, verify=self._verify_ssl, headers=headers, **kwargs)
@@ -323,7 +325,7 @@ class FireeyeCentralManagementConnector(BaseConnector):
             params["include_riskware"] = "true"
 
         ret_val, response = self._make_rest_call(
-            CM_ALERTS_URL, action_result, params=params, headers=None
+            consts.CM_ALERTS_URL, action_result, params=params, headers=None
         )
 
         if phantom.is_fail(ret_val) or "alert" not in response:
@@ -499,11 +501,11 @@ class FireeyeCentralManagementConnector(BaseConnector):
             ]
             if not product_filter_list:
                 return action_result.set_status(
-                    phantom.APP_ERROR, CM_ERROR_INVALID_FIELD.format(key="product filter")
+                    phantom.APP_ERROR, consts.CM_ERROR_INVALID_FIELD.format(key="product filter")
                 )
 
             for product in product_filter_list:
-                product_filter.append(CM_PRODUCTS_MAP.get(product, product))
+                product_filter.append(consts.CM_PRODUCTS_MAP.get(product, product))
 
         self.debug_print("Configured Product filter", product_filter)
 
@@ -582,7 +584,7 @@ class FireeyeCentralManagementConnector(BaseConnector):
 
         # make rest call
         ret_val, emails = self._make_rest_call(
-            CM_EMAILMGMT_QUARANTINE, action_result, params=params
+            consts.CM_EMAILMGMT_QUARANTINE, action_result, params=params
         )
 
         if phantom.is_fail(ret_val):
@@ -605,7 +607,7 @@ class FireeyeCentralManagementConnector(BaseConnector):
         sensor_name = param["sensor_name"]
 
         try:
-            endpoint = build_quarantine_endpoint(CM_EMAILMGMT_QUARANTINE, queue_id)
+            endpoint = build_quarantine_endpoint(consts.CM_EMAILMGMT_QUARANTINE, queue_id)
         except ValueError as error:
             return action_result.set_status(phantom.APP_ERROR, str(error))
 
@@ -668,9 +670,9 @@ class FireeyeCentralManagementConnector(BaseConnector):
         queue_ids = param["queue_ids"].split(",")
 
         if len(queue_ids) > 100:
-            return action_result.set_status(phantom.APP_ERROR, CM_ERROR_TOO_MANY_QUEUE_IDS)
+            return action_result.set_status(phantom.APP_ERROR, consts.CM_ERROR_TOO_MANY_QUEUE_IDS)
 
-        endpoint = CM_EMAILMGMT_QUARANTINE_RELEASE
+        endpoint = consts.CM_EMAILMGMT_QUARANTINE_RELEASE
 
         params = {"sensorName": sensor_name}
         headers = {"Content-Type": "application/json", "Accept": "application/json"}
@@ -698,7 +700,7 @@ class FireeyeCentralManagementConnector(BaseConnector):
 
         id = param["id"]
 
-        endpoint = f"{CM_ALERT_URL}{id}"
+        endpoint = f"{consts.CM_ALERT_URL}{id}"
 
         ret_val, response = self._make_rest_call(endpoint, action_result, params=None, headers=None)
 
@@ -732,7 +734,7 @@ class FireeyeCentralManagementConnector(BaseConnector):
         url = param.get("url")
 
         if start_time and end_time:
-            return action_result.set_status(phantom.APP_ERROR, ERROR_START_AND_END_TIME)
+            return action_result.set_status(phantom.APP_ERROR, consts.ERROR_START_AND_END_TIME)
 
         if not start_time and not end_time:
             end_time = datetime.utcnow().astimezone().isoformat(timespec="milliseconds")
@@ -768,7 +770,7 @@ class FireeyeCentralManagementConnector(BaseConnector):
             params["include_riskware"] = "true"
 
         ret_val, response = self._make_rest_call(
-            CM_ALERTS_URL, action_result, params=params, headers=None
+            consts.CM_ALERTS_URL, action_result, params=params, headers=None
         )
 
         if phantom.is_fail(ret_val):
@@ -823,7 +825,7 @@ class FireeyeCentralManagementConnector(BaseConnector):
         if not isinstance(self._state, dict):
             self.debug_print("Resetting the state file with the default format")
             self._state = {"app_version": self.get_app_json().get("app_version")}
-            return self.set_status(phantom.APP_ERROR, CM_STATE_FILE_CORRUPT_ERROR)
+            return self.set_status(phantom.APP_ERROR, consts.CM_STATE_FILE_CORRUPT_ERROR)
 
         config = self.get_config()
 
