@@ -1,4 +1,4 @@
-# File: fireeyecentralmanagement_view.py
+# This source file is fireeyecentralmanagement_view.py.
 #
 # Copyright (c) 2022-2026 Splunk Inc.
 #
